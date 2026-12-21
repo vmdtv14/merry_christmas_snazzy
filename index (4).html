@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello, World!</title>
+    <!-- Load Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 transition-colors duration-700 ease-in-out bg-gradient-to-br from-slate-50 via-indigo-50/40 to-blue-50 text-slate-900 overflow-x-hidden" id="page-body">
+
+    <!-- Subtle Decorative Background Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div id="orb-1" class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-400/20 blur-3xl transition-colors duration-700"></div>
+        <div id="orb-2" class="absolute -bottom-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-blue-400/20 blur-3xl transition-colors duration-700"></div>
+    </div>
+
+    <!-- Main Content Card -->
+    <main class="w-full max-w-xl bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/60 border border-white p-8 sm:p-12 text-center transition-all duration-500">
+        
+        <!-- Language Pill Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold tracking-wide mb-6 transition-colors duration-500" id="lang-badge">
+            <span id="accent-dot" class="w-2 h-2 rounded-full bg-indigo-600 transition-colors duration-500"></span>
+            <span id="lang-label">English</span>
+        </div>
+
+        <!-- Centered Greeting Heading -->
+        <h1 id="greeting-text" class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 mb-4 transition-all duration-300 ease-out">
+            Hello, World!
+        </h1>
+
+        <!-- Welcoming Subtitle -->
+        <p id="subtitle-text" class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-md mx-auto transition-all duration-300 ease-out">
+            Welcome to a simple, clean, and modern corner of the web. Click below to explore greetings from around the globe.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <button id="cycle-btn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-200 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-indigo-300/50 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span>Next Greeting</span>
+            </button>
+
+            <button id="copy-btn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-medium text-sm sm:text-base transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-slate-300/50 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+                </svg>
+                <span id="copy-label">Copy</span>
+            </button>
+        </div>
+
+        <!-- Subtle Progress Dots -->
+        <div id="dots-container" class="flex items-center justify-center gap-2 mt-8" aria-label="Greeting indicator">
+            <!-- Dots generated dynamically via JS -->
+        </div>
+    </main>
+
+    <!-- Non-intrusive Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-12 opacity-0 pointer-events-none bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg transition-all duration-300 ease-out">
+        Copied to clipboard!
+    </div>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        (function () {
+            // Array of greetings with matching Tailwind accent color themes
+            const greetings = [
+                {
+                    text: "Hello, World!",
+                    language: "English",
+                    subtitle: "Welcome to a simple, clean, and modern corner of the web. Click below to explore greetings from around the globe.",
+                    bodyBg: "from-slate-50 via-indigo-50/40 to-blue-50",
+                    orb1: "bg-indigo-400/20",
+                    orb2: "bg-blue-400/20",
+                    badgeBg: "bg-indigo-50 text-indigo-700",
+                    dot: "bg-indigo-600",
+                    btn: "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200 focus:ring-indigo-300/50"
+                },
+                {
+                    text: "¡Hola, Mundo!",
+                    language: "Spanish",
+                    subtitle: "Bienvenido a un rincón sencillo, limpio y moderno de la web. Haz clic abajo para explorar saludos de todo el mundo.",
+                    bodyBg: "from-slate-50 via-rose-50/40 to-orange-50",
+                    orb1: "bg-rose-400/20",
+                    orb2: "bg-orange-400/20",
+                    badgeBg: "bg-rose-50 text-rose-700",
+                    dot: "bg-rose-600",
+                    btn: "bg-rose-600 hover:bg-rose-700 shadow-rose-200 focus:ring-rose-300/50"
+                },
+                {
+                    text: "Bonjour, le Monde!",
+                    language: "French",
+                    subtitle: "Bienvenue dans un coin simple, épuré et moderne du web. Cliquez ci-dessous pour découvrir d'autres salutations.",
+                    bodyBg: "from-slate-50 via-emerald-50/40 to-teal-50",
+                    orb1: "bg-emerald-400/20",
+                    orb2: "bg-teal-400/20",
+                    badgeBg: "bg-emerald-50 text-emerald-700",
+                    dot: "bg-emerald-600",
+                    btn: "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200 focus:ring-emerald-300/50"
+                },
+                {
+                    text: "こんにちは、世界！",
+                    language: "Japanese",
+                    subtitle: "シンプルでクリーン、そしてモダンなウェブの世界へようこそ。下のボタンで世界の挨拶を見てみましょう。",
+                    bodyBg: "from-slate-50 via-purple-50/40 to-fuchsia-50",
+                    orb1: "bg-purple-400/20",
+                    orb2: "bg-fuchsia-400/20",
+                    badgeBg: "bg-purple-50 text-purple-700",
+                    dot: "bg-purple-600",
+                    btn: "bg-purple-600 hover:bg-purple-700 shadow-purple-200 focus:ring-purple-300/50"
+                },
+                {
+                    text: "Hallo, Welt!",
+                    language: "German",
+                    subtitle: "Willkommen in einer einfachen, klaren und modernen Ecke des Webs. Klicke unten für Grüße aus aller Welt.",
+                    bodyBg: "from-slate-50 via-amber-50/40 to-yellow-50",
+                    orb1: "bg-amber-400/20",
+                    orb2: "bg-yellow-400/20",
+                    badgeBg: "bg-amber-50 text-amber-800",
+                    dot: "bg-amber-600",
+                    btn: "bg-amber-600 hover:bg-amber-700 shadow-amber-200 focus:ring-amber-300/50"
+                },
+                {
+                    text: "Ciao, Mondo!",
+                    language: "Italian",
+                    subtitle: "Benvenuto in un angolo semplice, pulito e moderno del web. Clicca qui sotto per scoprire altri saluti.",
+                    bodyBg: "from-slate-50 via-sky-50/40 to-cyan-50",
+                    orb1: "bg-sky-400/20",
+                    orb2: "bg-cyan-400/20",
+                    badgeBg: "bg-sky-50 text-sky-700",
+                    dot: "bg-sky-600",
+                    btn: "bg-sky-600 hover:bg-sky-700 shadow-sky-200 focus:ring-sky-300/50"
+                }
+            ];
+
+            let currentIndex = 0;
+
+            // DOM Elements
+            const pageBody = document.getElementById('page-body');
+            const orb1 = document.getElementById('orb-1');
+            const orb2 = document.getElementById('orb-2');
+            const langBadge = document.getElementById('lang-badge');
+            const accentDot = document.getElementById('accent-dot');
+            const langLabel = document.getElementById('lang-label');
+            const greetingText = document.getElementById('greeting-text');
+            const subtitleText = document.getElementById('subtitle-text');
+            const cycleBtn = document.getElementById('cycle-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const copyLabel = document.getElementById('copy-label');
+            const dotsContainer = document.getElementById('dots-container');
+            const toast = document.getElementById('toast');
+
+            // Render progress indicator dots
+            function renderDots() {
+                dotsContainer.innerHTML = '';
+                greetings.forEach((item, index) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.setAttribute('aria-label', `Switch to ${item.language}`);
+                    dot.className = index === currentIndex
+                        ? `w-6 h-2 rounded-full transition-all duration-300 cursor-pointer ${greetings[currentIndex].dot}`
+                        : `w-2 h-2 rounded-full bg-slate-300 hover:bg-slate-400 transition-all duration-300 cursor-pointer`;
+                    dot.addEventListener('click', () => updateGreeting(index));
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            // Update greeting text and accent theme smoothly
+            function updateGreeting(nextIndex) {
+                try {
+                    const prev = greetings[currentIndex];
+                    currentIndex = nextIndex;
+                    const next = greetings[currentIndex];
+
+                    // Fade out text slightly
+                    greetingText.classList.add('opacity-0', '-translate-y-2');
+                    subtitleText.classList.add('opacity-0');
+
+                    setTimeout(() => {
+                        // Update text content
+                        greetingText.textContent = next.text;
+                        langLabel.textContent = next.language;
+                        subtitleText.textContent = next.subtitle;
+
+                        // Fade back in
+                        greetingText.classList.remove('opacity-0', '-translate-y-2');
+                        subtitleText.classList.remove('opacity-0');
+                    }, 180);
+
+                    // Swap theme classes
+                    const swapClasses = (el, oldStr, newStr) => {
+                        oldStr.split(' ').forEach(cls => el.classList.remove(cls));
+                        newStr.split(' ').forEach(cls => el.classList.add(cls));
+                    };
+
+                    swapClasses(pageBody, prev.bodyBg, next.bodyBg);
+                    swapClasses(orb1, prev.orb1, next.orb1);
+                    swapClasses(orb2, prev.orb2, next.orb2);
+                    swapClasses(langBadge, prev.badgeBg, next.badgeBg);
+                    swapClasses(accentDot, prev.dot, next.dot);
+                    swapClasses(cycleBtn, prev.btn, next.btn);
+
+                    renderDots();
+                } catch (err) {
+                    console.error('Error updating greeting:', err);
+                }
+            }
+
+            // Show toast notification
+            let toastTimer;
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('translate-y-12', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('translate-y-12', 'opacity-0');
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                }, 2000);
+            }
+
+            // Copy current greeting to clipboard safely
+            function copyGreeting() {
+                try {
+                    const textToCopy = greetings[currentIndex].text;
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = textToCopy;
+                    tempInput.style.position = 'fixed';
+                    tempInput.style.opacity = '0';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+
+                    copyLabel.textContent = 'Copied!';
+                    showToast(`Copied "${textToCopy}"`);
+                    setTimeout(() => {
+                        copyLabel.textContent = 'Copy';
+                    }, 1800);
+                } catch (err) {
+                    console.error('Copy failed:', err);
+                    showToast('Could not copy text');
+                }
+            }
+
+            // Event Listeners
+            cycleBtn.addEventListener('click', () => {
+                updateGreeting((currentIndex + 1) % greetings.length);
+            });
+
+            copyBtn.addEventListener('click', copyGreeting);
+
+            // Initialize dots on load
+            renderDots();
+        })();
+    </script>
+</body>
+</html>
