@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Merry Christmas, Sarah ✨ | A Special Surprise</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --gold: #e8c374;
+            --gold-bright: #fae1a4;
+            --navy: #071124;
+            --crimson: #8f1d2c;
+            --ivory: #fdfaf3;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        input, textarea, [contenteditable="true"] {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #060e1f;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ivory);
+        }
+
+        .font-deco {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* STRICT LAYERING: 3D Canvas strictly at z-index 1 */
+        #scene-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            touch-action: none;
+        }
+
+        /* STRICT LAYERING: UI Layer strictly at z-index 20 with pointer-events: none */
+        #ui-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Interactive UI cards & buttons ALWAYS receive clicks cleanly */
+        .interactive-ui,
+        button,
+        input,
+        textarea {
+            pointer-events: auto !important;
+            touch-action: manipulation;
+            position: relative;
+            z-index: 30;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* Hidden screens are completely removed from hit-testing */
+        .screen-hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        /* Smooth entrance animation when a screen becomes active */
+        @keyframes panelFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-panel-in {
+            animation: panelFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Art Deco Glass Card Styling */
+        .deco-glass {
+            background: linear-gradient(155deg, rgba(10, 22, 46, 0.90) 0%, rgba(7, 15, 32, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(232, 195, 116, 0.46);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), inset 0 0 0 1px rgba(232, 195, 116, 0.16);
+        }
+
+        .deco-inner-frame {
+            position: relative;
+            border: 1px solid rgba(232, 195, 116, 0.3);
+        }
+
+        .deco-inner-frame::before,
+        .deco-inner-frame::after {
+            content: "✦";
+            position: absolute;
+            color: #e8c374;
+            font-size: 11px;
+            line-height: 1;
+            pointer-events: none;
+        }
+        .deco-inner-frame::before {
+            top: 6px;
+            left: 8px;
+        }
+        .deco-inner-frame::after {
+            bottom: 6px;
+            right: 8px;
+        }
+
+        /* Gold Shimmer Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #d6a954 0%, #f7df9c 50%, #c9973f 100%);
+            background-size: 200% auto;
+            color: #091326;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            box-shadow: 0 8px 25px rgba(232, 195, 116, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 32px rgba(232, 195, 116, 0.58);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        .btn-crimson {
+            background: linear-gradient(135deg, #9b1f31 0%, #c42c41 50%, #831726 100%);
+            color: #fdfaf3;
+            border: 1px solid rgba(232, 195, 116, 0.6);
+            box-shadow: 0 8px 24px rgba(155, 31, 49, 0.48);
+            transition: transform 0.18s ease;
+        }
+
+        .btn-crimson:active {
+            transform: scale(0.96);
+        }
+
+        /* Scrollable voucher card on mobile screens */
+        .voucher-scroll {
+            max-height: calc(100dvh - 104px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .voucher-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .voucher-scroll::-webkit-scrollbar-thumb {
+            background: rgba(232, 195, 116, 0.4);
+            border-radius: 9999px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(232, 195, 116, 0.48); }
+            50% { box-shadow: 0 0 0 12px rgba(232, 195, 116, 0); }
+        }
+
+        .pulse-ring {
+            animation: pulseGlow 2.2s infinite;
+        }
+
+        /* Subtle frost flash when brushing a snowdrift */
+        #frost-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0) 45%, rgba(215,235,255,0.42) 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Scene Canvas (WebGL Three.js with automatic 2D Canvas pseudo-3D fallback) -->
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- Soft Snowdrift Bump Vignette -->
+    <div id="frost-flash"></div>
+
+    <!-- All UI Overlays strictly inside #ui-layer -->
+    <div id="ui-layer">
+
+        <!-- Persistent Top Bar -->
+        <header class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-3.5 pt-3 pb-2 pointer-events-none">
+            <div class="interactive-ui flex items-center gap-2 bg-[#071226]/80 backdrop-blur-md border border-[#e8c374]/40 rounded-full px-3.5 py-1.5 shadow-lg">
+                <span class="text-[#e8c374] text-xs">✦</span>
+                <span class="font-deco text-[11px] sm:text-xs tracking-widest text-[#f7e7c4] uppercase">For Sarah</span>
+            </div>
+
+            <div class="flex items-center gap-2 pointer-events-none">
+                <!-- Inspect 3D Coast Toggle (Stage 4) -->
+                <button id="toggle-diorama-btn" type="button" onclick="window.toggleDioramaView && window.toggleDioramaView()"
+                    class="screen-hidden interactive-ui flex items-center gap-1.5 bg-[#071226]/85 hover:bg-[#0e1f3d] backdrop-blur-md border border-[#e8c374]/55 text-[#f5deb0] text-xs font-medium rounded-full px-3.5 py-2 shadow-lg transition">
+                    <span id="toggle-diorama-icon">🌊</span>
+                    <span id="toggle-diorama-label">Inspect 3D Coast</span>
+                </button>
+
+                <!-- Audio Mute/Unmute Button -->
+                <button id="audio-btn" type="button" aria-label="Toggle Sound" onclick="window.toggleAudioMute && window.toggleAudioMute()"
+                    class="interactive-ui flex items-center gap-1.5 bg-[#071226]/85 hover:bg-[#0e1f3d] backdrop-blur-md border border-[#e8c374]/40 text-[#e8c374] text-xs font-medium rounded-full px-3 py-2 shadow-lg transition">
+                    <span id="audio-icon">🔊</span>
+                    <span id="audio-label" class="hidden sm:inline">Chimes On</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 1: PERSONALIZED CHRISTMAS WELCOME SCREEN          -->
+        <!-- ======================================================= -->
+        <section id="stage-welcome" class="fixed inset-0 flex flex-col justify-end sm:justify-center items-center p-4 pb-7 sm:p-6 pointer-events-none">
+            <div class="interactive-ui deco-glass animate-panel-in rounded-2xl max-w-md w-full p-5 sm:p-7 text-center">
+                <div class="deco-inner-frame rounded-xl p-4 sm:p-5">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8f1d2c]/45 border border-[#e8c374]/45 text-[#f7dfb0] text-[11px] tracking-widest uppercase font-semibold mb-3">
+                        <span>🎄</span> Festive Coastal Surprise
+                    </div>
+
+                    <h1 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-[#fdfaf3] leading-snug mb-2">
+                        Merry Christmas, Sarah <span class="text-[#e8c374]">✨</span>
+                    </h1>
+
+                    <p class="text-xs sm:text-sm text-[#d9e2f2]/95 leading-relaxed mb-5">
+                        A coastal Christmas surprise awaits... Guide Santa’s sleigh along the snowy cliffs and collect
+                        <strong class="text-[#f5da96]">10 Golden Stars</strong> to unlock your present!
+                    </p>
+
+                    <button id="play-sleigh-btn" type="button" onclick="window.startGame && window.startGame(event)"
+                        class="btn-gold pulse-ring w-full py-4 px-6 rounded-xl font-deco text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2">
+                        <span>🛷</span>
+                        <span>Play Christmas Sleigh Ride</span>
+                    </button>
+
+                    <p class="mt-3 text-[11px] text-[#e8c374]/80">
+                        Use Left / Right buttons, swipe anywhere, or arrow keys
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 2: 3D SNOWY CLIFF SLEIGH GAME HUD & CONTROLS      -->
+        <!-- ======================================================= -->
+        <section id="stage-hud" class="screen-hidden fixed inset-0 flex flex-col justify-between p-3.5 pt-14 pb-5 pointer-events-none">
+            <!-- Top Star Progress HUD -->
+            <div class="interactive-ui max-w-md w-full mx-auto deco-glass animate-panel-in rounded-2xl px-4 py-3 shadow-xl">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">⭐</span>
+                        <span class="font-deco text-xs sm:text-sm tracking-wider text-[#fdfaf3] uppercase">
+                            Stars: <strong id="star-count-text" class="text-[#f5da96]">0 / 10</strong>
+                        </span>
+                    </div>
+                    <span class="text-[11px] text-[#e8c374] font-medium tracking-wide">
+                        Sussex Chalk Cliffs
+                    </span>
+                </div>
+
+                <!-- Golden Progress Bar -->
+                <div class="w-full h-3 bg-[#040a17] rounded-full overflow-hidden border border-[#e8c374]/35 p-0.5">
+                    <div id="star-progress-bar" class="h-full rounded-full transition-all duration-300"
+                         style="width: 0%; background: linear-gradient(90deg, #c9973f, #fae1a4, #e8c374);"></div>
+                </div>
+            </div>
+
+            <!-- Center Floating Feedback Toast -->
+            <div class="flex-1 flex items-center justify-center pointer-events-none">
+                <div id="game-toast" class="opacity-0 transition-opacity duration-300 px-4 py-2 rounded-full bg-[#071124]/85 border border-[#e8c374]/55 text-[#fae1a4] font-deco text-xs sm:text-sm tracking-wider shadow-lg">
+                    ⭐ +1 Golden Star!
+                </div>
+            </div>
+
+            <!-- Bottom Thumb Controls -->
+            <div class="max-w-md w-full mx-auto flex flex-col items-center gap-2.5 pointer-events-none">
+                <div id="steer-hint" class="transition-opacity duration-500 px-3.5 py-1 rounded-full bg-[#071124]/80 border border-[#e8c374]/35 text-[#f7e7c4] text-[11px] flex items-center gap-1.5">
+                    <span>👆</span>
+                    <span>Tap buttons below or drag anywhere on the snow</span>
+                </div>
+
+                <div class="w-full grid grid-cols-2 gap-3.5 pointer-events-none">
+                    <button id="left-steer-btn" type="button" aria-label="Steer Left"
+                        class="interactive-ui py-4 rounded-2xl bg-[#071226]/80 active:bg-[#e8c374]/30 backdrop-blur-md border border-[#e8c374]/45 text-[#fae1a4] font-deco text-sm sm:text-base font-semibold tracking-widest uppercase shadow-lg transition active:scale-95">
+                        ◀ Left
+                    </button>
+                    <button id="right-steer-btn" type="button" aria-label="Steer Right"
+                        class="interactive-ui py-4 rounded-2xl bg-[#071226]/80 active:bg-[#e8c374]/30 backdrop-blur-md border border-[#e8c374]/45 text-[#fae1a4] font-deco text-sm sm:text-base font-semibold tracking-widest uppercase shadow-lg transition active:scale-95">
+                        Right ▶
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 3: INTERACTIVE 3D GIFT UNBOXING                   -->
+        <!-- ======================================================= -->
+        <section id="stage-unbox" class="screen-hidden fixed inset-0 flex flex-col justify-between items-center p-5 pt-16 pb-8 pointer-events-none">
+            <div class="interactive-ui deco-glass animate-panel-in rounded-2xl px-5 py-3.5 text-center max-w-sm">
+                <p class="text-[11px] font-deco uppercase tracking-widest text-[#e8c374] mb-0.5">All 10 Golden Stars Collected!</p>
+                <h2 id="unbox-headline" class="font-serif-elegant text-xl sm:text-2xl font-bold text-[#fdfaf3]">
+                    Tap Your Present to Untie the Ribbon
+                </h2>
+            </div>
+
+            <div class="flex flex-col items-center gap-3 pointer-events-none">
+                <!-- 3-tap ribbon & lid progress indicators -->
+                <div class="interactive-ui flex items-center gap-2.5 bg-[#071124]/85 border border-[#e8c374]/40 px-4 py-1.5 rounded-full">
+                    <span id="tap-dot-1" class="w-2.5 h-2.5 rounded-full bg-[#e8c374]/30 transition-all"></span>
+                    <span id="tap-dot-2" class="w-2.5 h-2.5 rounded-full bg-[#e8c374]/30 transition-all"></span>
+                    <span id="tap-dot-3" class="w-2.5 h-2.5 rounded-full bg-[#e8c374]/30 transition-all"></span>
+                </div>
+
+                <button id="unbox-tap-btn" type="button" onclick="window.unwrapGiftStep && window.unwrapGiftStep(event)"
+                    class="interactive-ui btn-crimson pulse-ring px-7 py-4 rounded-full font-deco text-xs sm:text-sm uppercase tracking-widest flex items-center gap-2">
+                    <span>🎁</span>
+                    <span id="unbox-btn-label">Unwrap Your Present (3 taps left)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- STAGE 4: THE WHITE HORSES ROTTINGDEAN VOUCHER REVEAL    -->
+        <!-- ======================================================= -->
+        <section id="stage-reveal" class="screen-hidden fixed inset-0 flex items-end sm:items-center justify-center p-3 sm:p-6 pt-14 pointer-events-none">
+            <!-- Minimized Floating Bar (shown when Sarah clicks "Inspect 3D Rottingdean Diorama") -->
+            <div id="diorama-floating-bar" class="screen-hidden fixed bottom-5 left-0 right-0 flex justify-center px-4 pointer-events-none">
+                <div class="interactive-ui deco-glass rounded-full px-4 py-2.5 flex items-center gap-3 shadow-2xl">
+                    <span class="text-xs text-[#fae1a4] font-deco tracking-wider">👆 Drag 3D Coast to Spin</span>
+                    <button id="reopen-card-btn" type="button" onclick="window.openGiftCard && window.openGiftCard()"
+                        class="btn-gold px-4 py-1.5 rounded-full font-deco text-xs uppercase tracking-wider">
+                        💌 Open Gift Card
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Art Deco Gift Voucher Card -->
+            <div id="voucher-card" class="interactive-ui deco-glass animate-panel-in rounded-2xl max-w-lg w-full voucher-scroll p-4 sm:p-6">
+                <div class="deco-inner-frame rounded-xl p-4 sm:p-6">
+                    <!-- Art Deco Crest Header -->
+                    <div class="text-center border-b border-[#e8c374]/25 pb-4 mb-4">
+                        <div class="inline-flex items-center gap-2 text-[#e8c374] text-xs font-deco tracking-[0.22em] uppercase mb-1.5">
+                            <span>✦</span> Merry Christmas, Sarah <span>✦</span>
+                        </div>
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-[#cbd7eb]/80 mb-1">Official Christmas Gift Voucher</p>
+                        <h2 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-[#fdfaf3] leading-tight">
+                            A Coastal Escape to<br />
+                            <span class="text-[#f5da96]">The White Horses, Rottingdean</span>
+                        </h2>
+                        <p class="mt-1.5 text-xs text-[#e8c374]/90 font-deco tracking-wider">
+                            Marine Drive • Rottingdean Seafront • Sussex Chalk Cliffs
+                        </p>
+                    </div>
+
+                    <!-- Atmospheric Description -->
+                    <p class="text-xs sm:text-sm text-[#e3eaf7]/95 leading-relaxed text-center mb-4">
+                        Celebrate in <strong class="text-[#fae1a4]">1930s Art Deco seafront glamour</strong> perched directly above the English Channel in historic Rottingdean village — where white-crested waves roll beneath the iconic Sussex white chalk cliffs.
+                    </p>
+
+                    <!-- Highlights Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-left">
+                        <div class="rounded-xl bg-[#0b1b36]/75 border border-[#e8c374]/25 p-3 flex items-start gap-2.5">
+                            <span class="text-lg leading-none mt-0.5">🌊</span>
+                            <div>
+                                <h3 class="font-deco text-xs text-[#f5da96] uppercase tracking-wider">Chalk Cliffs &amp; Sea Views</h3>
+                                <p class="text-[11px] text-[#cfd9ec] leading-snug mt-0.5">Panoramic views of the rolling whitecaps &amp; bright Sussex cliffs.</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-[#0b1b36]/75 border border-[#e8c374]/25 p-3 flex items-start gap-2.5">
+                            <span class="text-lg leading-none mt-0.5">🍸</span>
+                            <div>
+                                <h3 class="font-deco text-xs text-[#f5da96] uppercase tracking-wider">1930s Art Deco Bar</h3>
+                                <p class="text-[11px] text-[#cfd9ec] leading-snug mt-0.5">Signature coastal cocktails &amp; toasts on the sea-view terrace.</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-[#0b1b36]/75 border border-[#e8c374]/25 p-3 flex items-start gap-2.5">
+                            <span class="text-lg leading-none mt-0.5">🍽️</span>
+                            <div>
+                                <h3 class="font-deco text-xs text-[#f5da96] uppercase tracking-wider">Seafront Dining &amp; Stay</h3>
+                                <p class="text-[11px] text-[#cfd9ec] leading-snug mt-0.5">Indulgent Sussex dining &amp; boutique coastal luxury beside the waves.</p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-[#0b1b36]/75 border border-[#e8c374]/25 p-3 flex items-start gap-2.5">
+                            <span class="text-lg leading-none mt-0.5">🌬️</span>
+                            <div>
+                                <h3 class="font-deco text-xs text-[#f5da96] uppercase tracking-wider">Rottingdean &amp; Windmill</h3>
+                                <p class="text-[11px] text-[#cfd9ec] leading-snug mt-0.5">Stroll the historic village lanes, Kipling Gardens &amp; beacon windmill.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Editable Keepsake Voucher Customizer -->
+                    <div class="rounded-xl bg-[#050d1d]/85 border border-[#e8c374]/35 p-3.5 mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-deco text-[11px] uppercase tracking-widest text-[#e8c374]">✦ Keepsake Details</span>
+                            <button id="edit-voucher-btn" type="button" onclick="window.toggleVoucherEdit && window.toggleVoucherEdit()"
+                                class="text-[11px] text-[#f5da96] underline hover:text-white transition">
+                                Customize Date / Note
+                            </button>
+                        </div>
+
+                        <div id="voucher-display-mode" class="text-xs text-[#fdfaf3]/95 space-y-1">
+                            <p><span class="text-[#e8c374]/80">Recipient:</span> <strong>Sarah</strong></p>
+                            <p><span class="text-[#e8c374]/80">Visit Date:</span> <span id="display-date-text">A coastal date of your choice ✨</span></p>
+                            <p id="display-note-text" class="italic font-serif-elegant text-[#fae1a4] pt-1">
+                                “Merry Christmas, Sarah! Looking forward to sea air, Art Deco cocktails, and watching the white horses roll in along the Rottingdean cliffs!”
+                            </p>
+                        </div>
+
+                        <div id="voucher-edit-mode" class="screen-hidden space-y-2.5 pt-1">
+                            <div>
+                                <label for="input-date" class="block text-[11px] text-[#e8c374] mb-1">Planned Date / Weekend</label>
+                                <input id="input-date" type="text" value="A coastal date of your choice ✨"
+                                    class="w-full rounded-lg bg-[#0b1933] border border-[#e8c374]/45 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#fae1a4]" />
+                            </div>
+                            <div>
+                                <label for="input-note" class="block text-[11px] text-[#e8c374] mb-1">Personal Message for Sarah</label>
+                                <textarea id="input-note" rows="2"
+                                    class="w-full rounded-lg bg-[#0b1933] border border-[#e8c374]/45 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#fae1a4]">“Merry Christmas, Sarah! Looking forward to sea air, Art Deco cocktails, and watching the white horses roll in along the Rottingdean cliffs!”</textarea>
+                            </div>
+                            <button id="save-voucher-btn" type="button" onclick="window.saveVoucherEdit && window.saveVoucherEdit()"
+                                class="btn-gold w-full py-2 rounded-lg font-deco text-xs uppercase tracking-wider">
+                                Save Keepsake Note
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Row -->
+                    <div class="flex flex-col sm:flex-row items-center gap-2.5">
+                        <button id="admire-scene-btn" type="button" onclick="window.inspectDioramaOnly && window.inspectDioramaOnly()"
+                            class="btn-gold w-full sm:flex-1 py-3 px-4 rounded-xl font-deco text-xs uppercase tracking-wider flex items-center justify-center gap-1.5">
+                            <span>🌊</span>
+                            <span>Inspect 3D Rottingdean Diorama</span>
+                        </button>
+                        <button id="replay-game-btn" type="button" onclick="window.startGame && window.startGame(event)"
+                            class="w-full sm:w-auto py-3 px-4 rounded-xl bg-[#0c1c38] hover:bg-[#142a52] border border-[#e8c374]/45 text-[#f5da96] font-deco text-xs uppercase tracking-wider transition">
+                            🛷 Replay Sleigh Game
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =====================================================================
+            // 1. CORE GAME STATE & CONSTANTS (Defined immediately so Play NEVER fails)
+            // =====================================================================
+            const STAGE = {
+                WELCOME: 'WELCOME',
+                PLAYING: 'PLAYING',
+                UNBOXING: 'UNBOXING',
+                REVEAL: 'REVEAL'
+            };
+
+            const LANES = [-2.5, 0, 2.5];
+
+            const state = {
+                currentStage: STAGE.WELCOME,
+                starsCollected: 0,
+                starsTarget: 10,
+                sleighLaneIndex: 1,
+                sleighTargetX: 0,
+                sleighCurrentX: 0,
+                laneBound: 3.4,
+                speed: 17.5,
+                cameraShake: 0,
+                bumpCooldown: 0,
+                hasSteeredOnce: false,
+                unboxStep: 0,
+                unboxShake: 0,
+                unboxLidAnim: 0,
+                dioramaRiseAnim: 0,
+                dioramaRotationY: 0.35,
+                isDraggingCanvas: false,
+                prevPointerX: 0,
+                voucherVisible: true,
+                usingFallback2D: false,
+                lastStartTimestamp: 0
+            };
+
+            // =====================================================================
+            // 2. SAFE SYNTHESIZED WEB AUDIO (Wrapped in try/catch for iOS/Safari)
+            // =====================================================================
+            class SafeFestiveAudio {
+                constructor() {
+                    this.ctx = null;
+                    this.muted = false;
+                    this.bgTimer = null;
+                    this.melodyStep = 0;
+                }
+
+                unlock() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            const p = this.ctx.resume();
+                            if (p && typeof p.catch === 'function') p.catch(function () {});
+                        }
+                    } catch (err) {
+                        // Never block gameplay if browser restricts Web Audio
+                    }
+                }
+
+                toggleMute() {
+                    this.unlock();
+                    this.muted = !this.muted;
+                    return this.muted;
+                }
+
+                playTone(freq, duration, type, volume, delay) {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime + (delay || 0);
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type || 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(volume || 0.11, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.32));
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + (duration || 0.32) + 0.04);
+                    } catch (err) {}
+                }
+
+                playStarChime(step) {
+                    this.unlock();
+                    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+                    const root = notes[(step || 0) % notes.length];
+                    this.playTone(root, 0.32, 'triangle', 0.13, 0);
+                    this.playTone(root * 1.5, 0.42, 'sine', 0.09, 0.05);
+                    this.playTone(root * 2.0, 0.46, 'sine', 0.05, 0.10);
+                }
+
+                playSoftSnowBump() {
+                    this.unlock();
+                    this.playTone(175, 0.22, 'sine', 0.13, 0);
+                    this.playTone(135, 0.26, 'triangle', 0.11, 0.05);
+                }
+
+                playRibbonChime(tapNum) {
+                    this.unlock();
+                    const base = tapNum === 1 ? 523.25 : tapNum === 2 ? 659.25 : 783.99;
+                    this.playTone(base, 0.3, 'triangle', 0.14, 0);
+                    this.playTone(base * 1.25, 0.38, 'sine', 0.11, 0.06);
+                }
+
+                playRevealFanfare() {
+                    this.unlock();
+                    const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+                    for (let i = 0; i < chord.length; i++) {
+                        this.playTone(chord[i], 0.8, 'triangle', 0.12, i * 0.085);
+                        this.playTone(chord[i] * 0.5, 0.9, 'sine', 0.06, i * 0.085);
+                    }
+                }
+
+                startMusicBox() {
+                    this.unlock();
+                    if (this.bgTimer) return;
+                    const melody = [
+                        659.25, 783.99, 1046.5, 987.77,
+                        880.00, 783.99, 659.25, 587.33,
+                        523.25, 659.25, 783.99, 1046.5,
+                        880.00, 987.77, 783.99, 659.25
+                    ];
+                    const self = this;
+                    this.bgTimer = setInterval(function () {
+                        if (!self.muted && self.ctx && self.ctx.state === 'running') {
+                            const f = melody[self.melodyStep % melody.length];
+                            self.playTone(f, 0.7, 'sine', 0.028, 0);
+                            self.melodyStep++;
+                        }
+                    }, 520);
+                }
+            }
+
+            const soundFX = new SafeFestiveAudio();
+
+            // =====================================================================
+            // 3. STRICT SCREEN VISIBILITY & UI HELPERS
+            // =====================================================================
+            function setScreen(activeId) {
+                const screenIds = ['stage-welcome', 'stage-hud', 'stage-unbox', 'stage-reveal'];
+                for (let i = 0; i < screenIds.length; i++) {
+                    const el = document.getElementById(screenIds[i]);
+                    if (!el) continue;
+                    if (screenIds[i] === activeId) {
+                        el.classList.remove('screen-hidden');
+                    } else {
+                        el.classList.add('screen-hidden');
+                    }
+                }
+            }
+
+            let toastTimer = null;
+            function showToast(message) {
+                const toast = document.getElementById('game-toast');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.style.opacity = '1';
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.style.opacity = '0';
+                }, 1100);
+            }
+
+            function flashFrostVignette() {
+                const flash = document.getElementById('frost-flash');
+                if (!flash) return;
+                flash.style.opacity = '1';
+                setTimeout(function () {
+                    flash.style.opacity = '0';
+                }, 260);
+            }
+
+            function updateHUD() {
+                const txt = document.getElementById('star-count-text');
+                const bar = document.getElementById('star-progress-bar');
+                if (txt) txt.textContent = state.starsCollected + ' / ' + state.starsTarget;
+                if (bar) {
+                    const pct = Math.min(100, Math.round((state.starsCollected / state.starsTarget) * 100));
+                    bar.style.width = pct + '%';
+                }
+            }
+
+            function syncVoucherVisibility() {
+                const card = document.getElementById('voucher-card');
+                const floatingBar = document.getElementById('diorama-floating-bar');
+                const topLabel = document.getElementById('toggle-diorama-label');
+                const topIcon = document.getElementById('toggle-diorama-icon');
+
+                if (state.voucherVisible) {
+                    if (card) card.classList.remove('screen-hidden');
+                    if (floatingBar) floatingBar.classList.add('screen-hidden');
+                    if (topLabel) topLabel.textContent = 'Inspect 3D Coast';
+                    if (topIcon) topIcon.textContent = '🌊';
+                } else {
+                    if (card) card.classList.add('screen-hidden');
+                    if (floatingBar) floatingBar.classList.remove('screen-hidden');
+                    if (topLabel) topLabel.textContent = 'Open Gift Card';
+                    if (topIcon) topIcon.textContent = '💌';
+                }
+            }
+
+            // =====================================================================
+            // 4. GLOBAL ACTION FUNCTIONS (Defined BEFORE DOM bindings & 3D init)
+            // =====================================================================
+            let resetWorldForNewGame = function () {};
+            let resetWorldForUnboxing = function () {};
+            let trigger3DUnwrapEffects = function () {};
+
+            window.startGame = function (e) {
+                if (e && typeof e.stopPropagation === 'function') {
+                    e.stopPropagation();
+                }
+                // Debounce duplicate click/pointerup firing within 250ms
+                const now = Date.now();
+                if (now - state.lastStartTimestamp < 250) return;
+                state.lastStartTimestamp = now;
+
+                soundFX.startMusicBox();
+                soundFX.playStarChime(2);
+
+                state.starsCollected = 0;
+                state.sleighLaneIndex = 1;
+                state.sleighTargetX = 0;
+                state.sleighCurrentX = 0;
+                state.cameraShake = 0;
+                state.bumpCooldown = 0;
+                state.hasSteeredOnce = false;
+
+                const steerHint = document.getElementById('steer-hint');
+                if (steerHint) steerHint.style.opacity = '1';
+
+                const topDioramaBtn = document.getElementById('toggle-diorama-btn');
+                if (topDioramaBtn) topDioramaBtn.classList.add('screen-hidden');
+
+                updateHUD();
+                resetWorldForNewGame();
+
+                state.currentStage = STAGE.PLAYING;
+                setScreen('stage-hud');
+                showToast('⭐ Collect 10 Golden Stars!');
+            };
+
+            window.steerSleigh = function (direction) {
+                if (state.currentStage !== STAGE.PLAYING) return;
+                if (!state.hasSteeredOnce) {
+                    state.hasSteeredOnce = true;
+                    const steerHint = document.getElementById('steer-hint');
+                    if (steerHint) steerHint.style.opacity = '0';
+                }
+
+                // Snap toward adjacent lane smoothly or nudge by 2.2 units
+                const step = 2.35;
+                state.sleighTargetX = Math.max(
+                    -state.laneBound,
+                    Math.min(state.laneBound, state.sleighTargetX + direction * step)
+                );
+            };
+
+            window.transitionToUnboxing = function () {
+                state.currentStage = STAGE.UNBOXING;
+                state.unboxStep = 0;
+                state.unboxShake = 0;
+                state.unboxLidAnim = 0;
+                state.dioramaRiseAnim = 0;
+
+                soundFX.playRevealFanfare();
+                resetWorldForUnboxing();
+
+                for (let i = 1; i <= 3; i++) {
+                    const dot = document.getElementById('tap-dot-' + i);
+                    if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-[#e8c374]/30 transition-all';
+                }
+                const headline = document.getElementById('unbox-headline');
+                const btnLabel = document.getElementById('unbox-btn-label');
+                if (headline) headline.textContent = 'Tap Your Present to Untie the Ribbon';
+                if (btnLabel) btnLabel.textContent = 'Unwrap Your Present (3 taps left)';
+
+                setScreen('stage-unbox');
+            };
+
+            let lastUnwrapTimestamp = 0;
+            window.unwrapGiftStep = function (e) {
+                if (e && typeof e.stopPropagation === 'function') {
+                    e.stopPropagation();
+                }
+                if (state.currentStage !== STAGE.UNBOXING) return;
+
+                const now = Date.now();
+                if (now - lastUnwrapTimestamp < 220) return;
+                lastUnwrapTimestamp = now;
+
+                state.unboxStep++;
+                state.unboxShake = 1.0;
+
+                const dot = document.getElementById('tap-dot-' + state.unboxStep);
+                if (dot) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-[#fae1a4] scale-125 transition-all';
+                }
+
+                const headline = document.getElementById('unbox-headline');
+                const btnLabel = document.getElementById('unbox-btn-label');
+
+                if (state.unboxStep === 1) {
+                    soundFX.playRibbonChime(1);
+                    if (headline) headline.textContent = 'The Gold Ribbon Loosens... Tap Again!';
+                    if (btnLabel) btnLabel.textContent = 'Untie the Art Deco Bow (2 taps left)';
+                    trigger3DUnwrapEffects(1);
+                } else if (state.unboxStep === 2) {
+                    soundFX.playRibbonChime(2);
+                    if (headline) headline.textContent = 'Almost Open... One Final Tap!';
+                    if (btnLabel) btnLabel.textContent = 'Pop the Lid! ✨ (1 tap left)';
+                    trigger3DUnwrapEffects(2);
+                } else if (state.unboxStep === 3) {
+                    soundFX.playRevealFanfare();
+                    trigger3DUnwrapEffects(3);
+
+                    // Hide unbox overlay while the lid flies off and Rottingdean rises!
+                    setScreen('none');
+                    setTimeout(function () {
+                        state.currentStage = STAGE.REVEAL;
+                        state.voucherVisible = true;
+                        syncVoucherVisibility();
+
+                        const topDioramaBtn = document.getElementById('toggle-diorama-btn');
+                        if (topDioramaBtn) topDioramaBtn.classList.remove('screen-hidden');
+
+                        setScreen('stage-reveal');
+                    }, 1650);
+                }
+            };
+
+            window.toggleDioramaView = function () {
+                if (state.currentStage !== STAGE.REVEAL) return;
+                state.voucherVisible = !state.voucherVisible;
+                syncVoucherVisibility();
+            };
+
+            window.inspectDioramaOnly = function () {
+                if (state.currentStage !== STAGE.REVEAL) return;
+                state.voucherVisible = false;
+                syncVoucherVisibility();
+            };
+
+            window.openGiftCard = function () {
+                if (state.currentStage !== STAGE.REVEAL) return;
+                state.voucherVisible = true;
+                syncVoucherVisibility();
+            };
+
+            window.toggleAudioMute = function () {
+                const muted = soundFX.toggleMute();
+                const icon = document.getElementById('audio-icon');
+                const label = document.getElementById('audio-label');
+                if (icon) icon.textContent = muted ? '🔇' : '🔊';
+                if (label) label.textContent = muted ? 'Muted' : 'Chimes On';
+            };
+
+            window.toggleVoucherEdit = function () {
+                const editMode = document.getElementById('voucher-edit-mode');
+                const dispMode = document.getElementById('voucher-display-mode');
+                if (!editMode || !dispMode) return;
+                const isHidden = editMode.classList.contains('screen-hidden');
+                if (isHidden) {
+                    editMode.classList.remove('screen-hidden');
+                    dispMode.classList.add('screen-hidden');
+                } else {
+                    editMode.classList.add('screen-hidden');
+                    dispMode.classList.remove('screen-hidden');
+                }
+            };
+
+            window.saveVoucherEdit = function () {
+                const dateInput = document.getElementById('input-date');
+                const noteInput = document.getElementById('input-note');
+                const dateDisp = document.getElementById('display-date-text');
+                const noteDisp = document.getElementById('display-note-text');
+
+                if (dateInput && dateDisp && dateInput.value.trim()) {
+                    dateDisp.textContent = dateInput.value.trim();
+                }
+                if (noteInput && noteDisp && noteInput.value.trim()) {
+                    noteDisp.textContent = noteInput.value.trim();
+                }
+
+                const editMode = document.getElementById('voucher-edit-mode');
+                const dispMode = document.getElementById('voucher-display-mode');
+                if (editMode) editMode.classList.add('screen-hidden');
+                if (dispMode) dispMode.classList.remove('screen-hidden');
+                soundFX.playStarChime(4);
+            };
+
+            // =====================================================================
+            // 5. SAFE UI & TOUCH BINDINGS (NEVER blocking UI button clicks!)
+            // =====================================================================
+            function bindControls() {
+                const leftBtn = document.getElementById('left-steer-btn');
+                const rightBtn = document.getElementById('right-steer-btn');
+
+                if (leftBtn) {
+                    leftBtn.addEventListener('pointerdown', function (e) {
+                        e.stopPropagation();
+                        window.steerSleigh(-1);
+                    });
+                    leftBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                    });
+                }
+
+                if (rightBtn) {
+                    rightBtn.addEventListener('pointerdown', function (e) {
+                        e.stopPropagation();
+                        window.steerSleigh(1);
+                    });
+                    rightBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                    });
+                }
+
+                // Keyboard Controls for Desktop
+                window.addEventListener('keydown', function (e) {
+                    if (state.currentStage !== STAGE.PLAYING) return;
+                    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                        window.steerSleigh(-1);
+                    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                        window.steerSleigh(1);
+                    }
+                });
+
+                // Canvas / Window pointer dragging — STRICTLY ignores any tap on buttons or interactive UI!
+                const canvas = document.getElementById('scene-canvas');
+
+                window.addEventListener('pointerdown', function (e) {
+                    if (e.target && e.target.closest && e.target.closest('button, input, textarea, [contenteditable="true"], .interactive-ui')) {
+                        return;
+                    }
+                    state.isDraggingCanvas = true;
+                    state.prevPointerX = e.clientX;
+
+                    // Tapping the 3D canvas during Stage 3 Unboxing also unwraps the present!
+                    if (state.currentStage === STAGE.UNBOXING) {
+                        window.unwrapGiftStep();
+                    }
+                });
+
+                window.addEventListener('pointermove', function (e) {
+                    if (!state.isDraggingCanvas) return;
+                    if (e.target && e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]')) {
+                        return;
+                    }
+
+                    const dx = e.clientX - state.prevPointerX;
+                    state.prevPointerX = e.clientX;
+
+                    if (state.currentStage === STAGE.PLAYING) {
+                        const sensitivity = (dx / Math.max(320, window.innerWidth)) * 10.5;
+                        state.sleighTargetX = Math.max(
+                            -state.laneBound,
+                            Math.min(state.laneBound, state.sleighTargetX + sensitivity)
+                        );
+                        if (Math.abs(dx) > 2 && !state.hasSteeredOnce) {
+                            state.hasSteeredOnce = true;
+                            const steerHint = document.getElementById('steer-hint');
+                            if (steerHint) steerHint.style.opacity = '0';
+                        }
+                    } else if (state.currentStage === STAGE.WELCOME || state.currentStage === STAGE.REVEAL) {
+                        state.dioramaRotationY += dx * 0.0085;
+                    }
+                });
+
+                window.addEventListener('pointerup', function () {
+                    state.isDraggingCanvas = false;
+                });
+
+                window.addEventListener('pointercancel', function () {
+                    state.isDraggingCanvas = false;
+                });
+
+                // Extra touchmove support for older mobile Safari on canvas ONLY (never blocking buttons!)
+                if (canvas) {
+                    canvas.addEventListener('touchstart', function (e) {
+                        if (e.target && e.target.closest && e.target.closest('button, input, textarea, [contenteditable="true"], .interactive-ui')) {
+                            return;
+                        }
+                        if (e.touches && e.touches.length > 0) {
+                            state.isDraggingCanvas = true;
+                            state.prevPointerX = e.touches[0].clientX;
+                        }
+                    }, { passive: true });
+
+                    canvas.addEventListener('touchmove', function (e) {
+                        if (e.target && e.target.closest && e.target.closest('button, input, textarea, [contenteditable="true"], .interactive-ui')) {
+                            return;
+                        }
+                        if (!state.isDraggingCanvas || !e.touches || e.touches.length === 0) return;
+                        const cx = e.touches[0].clientX;
+                        const dx = cx - state.prevPointerX;
+                        state.prevPointerX = cx;
+
+                        if (state.currentStage === STAGE.PLAYING) {
+                            const sensitivity = (dx / Math.max(320, window.innerWidth)) * 10.5;
+                            state.sleighTargetX = Math.max(
+                                -state.laneBound,
+                                Math.min(state.laneBound, state.sleighTargetX + sensitivity)
+                            );
+                        } else {
+                            state.dioramaRotationY += dx * 0.0085;
+                        }
+                    }, { passive: true });
+                }
+            }
+
+            // =====================================================================
+            // 6. THREE.JS r128 3D ENGINE (Pure r128 Geometries Only)
+            // =====================================================================
+            function initThreeJSExperience() {
+                if (typeof THREE === 'undefined') {
+                    return false;
+                }
+
+                const canvas = document.getElementById('scene-canvas');
+                let renderer, scene, camera, clock;
+
+                try {
+                    renderer = new THREE.WebGLRenderer({
+                        canvas: canvas,
+                        antialias: true,
+                        powerPreference: 'high-performance'
+                    });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.shadowMap.enabled = true;
+                    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                } catch (webglErr) {
+                    return false;
+                }
+
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x060f22);
+                scene.fog = new THREE.FogExp2(0x071329, 0.018);
+
+                camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 160);
+                camera.position.set(0, 3.3, 8.2);
+                camera.lookAt(0, 1.0, 0);
+
+                clock = new THREE.Clock();
+
+                // Materials (Standard r128 materials)
+                const MATS = {
+                    gold: new THREE.MeshStandardMaterial({
+                        color: 0xf0c76e,
+                        metalness: 0.68,
+                        roughness: 0.25,
+                        emissive: 0x5c4110,
+                        emissiveIntensity: 0.25
+                    }),
+                    brightGold: new THREE.MeshStandardMaterial({
+                        color: 0xffe49c,
+                        metalness: 0.5,
+                        roughness: 0.2,
+                        emissive: 0xd49b2a,
+                        emissiveIntensity: 0.6
+                    }),
+                    crimson: new THREE.MeshStandardMaterial({
+                        color: 0x991b2c,
+                        metalness: 0.15,
+                        roughness: 0.45
+                    }),
+                    snow: new THREE.MeshStandardMaterial({
+                        color: 0xf4f8ff,
+                        roughness: 0.85,
+                        metalness: 0.05
+                    }),
+                    chalkCliff: new THREE.MeshStandardMaterial({
+                        color: 0xe9eef5,
+                        roughness: 0.92,
+                        metalness: 0.02
+                    }),
+                    pineGreen: new THREE.MeshStandardMaterial({
+                        color: 0x184535,
+                        roughness: 0.8
+                    }),
+                    wood: new THREE.MeshStandardMaterial({
+                        color: 0x5a351e,
+                        roughness: 0.85
+                    }),
+                    artDecoIvory: new THREE.MeshStandardMaterial({
+                        color: 0xfaf3e3,
+                        roughness: 0.42,
+                        metalness: 0.08
+                    }),
+                    warmWindow: new THREE.MeshBasicMaterial({
+                        color: 0xffdf91
+                    })
+                };
+
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x90aedb, 0.72);
+                scene.add(ambientLight);
+
+                const moonLight = new THREE.DirectionalLight(0xdbeaff, 0.95);
+                moonLight.position.set(-12, 22, 10);
+                moonLight.castShadow = true;
+                moonLight.shadow.mapSize.width = 1024;
+                moonLight.shadow.mapSize.height = 1024;
+                scene.add(moonLight);
+
+                const warmLight = new THREE.PointLight(0xffcf7d, 1.15, 30);
+                warmLight.position.set(3, 5, 6);
+                scene.add(warmLight);
+
+                // Moon & Starry Winter Sky
+                const moon = new THREE.Mesh(
+                    new THREE.SphereGeometry(2.6, 20, 20),
+                    new THREE.MeshBasicMaterial({ color: 0xfef8e6 })
+                );
+                moon.position.set(-15, 21, -55);
+                scene.add(moon);
+
+                const moonHalo = new THREE.Mesh(
+                    new THREE.SphereGeometry(4.3, 20, 20),
+                    new THREE.MeshBasicMaterial({ color: 0xfde6ad, transparent: true, opacity: 0.16 })
+                );
+                moonHalo.position.copy(moon.position);
+                scene.add(moonHalo);
+
+                const skyStarCount = 240;
+                const skyStarPos = new Float32Array(skyStarCount * 3);
+                for (let i = 0; i < skyStarCount; i++) {
+                    skyStarPos[i * 3] = (Math.random() - 0.5) * 140;
+                    skyStarPos[i * 3 + 1] = 9 + Math.random() * 44;
+                    skyStarPos[i * 3 + 2] = -30 - Math.random() * 75;
+                }
+                const skyStarGeo = new THREE.BufferGeometry();
+                skyStarGeo.setAttribute('position', new THREE.BufferAttribute(skyStarPos, 3));
+                scene.add(new THREE.Points(
+                    skyStarGeo,
+                    new THREE.PointsMaterial({ color: 0xfff3d1, size: 0.35, transparent: true, opacity: 0.85 })
+                ));
+
+                // 3D Falling Snowflakes
+                const snowCount = 500;
+                const snowPos = new Float32Array(snowCount * 3);
+                const snowVels = [];
+                for (let i = 0; i < snowCount; i++) {
+                    snowPos[i * 3] = (Math.random() - 0.5) * 32;
+                    snowPos[i * 3 + 1] = Math.random() * 20;
+                    snowPos[i * 3 + 2] = (Math.random() - 0.5) * 36;
+                    snowVels.push({
+                        vy: 1.4 + Math.random() * 1.8,
+                        drift: Math.random() * Math.PI * 2
+                    });
+                }
+                const snowGeo = new THREE.BufferGeometry();
+                snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+                const snowSystem = new THREE.Points(
+                    snowGeo,
+                    new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0.88 })
+                );
+                scene.add(snowSystem);
+
+                // Sparkle Particle Bursts
+                const sparkleBursts = [];
+                function spawnSparkles(origin, count, colorHex, speedScale) {
+                    const positions = new Float32Array(count * 3);
+                    const dirs = [];
+                    for (let i = 0; i < count; i++) {
+                        positions[i * 3] = origin.x;
+                        positions[i * 3 + 1] = origin.y;
+                        positions[i * 3 + 2] = origin.z;
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.random() * Math.PI;
+                        const spd = (2.0 + Math.random() * 3.6) * (speedScale || 1);
+                        dirs.push({
+                            vx: Math.sin(phi) * Math.cos(theta) * spd,
+                            vy: Math.abs(Math.cos(phi)) * spd + 1.4,
+                            vz: Math.sin(phi) * Math.sin(theta) * spd
+                        });
+                    }
+                    const geo = new THREE.BufferGeometry();
+                    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                    const mat = new THREE.PointsMaterial({
+                        color: colorHex || 0xffe08a,
+                        size: 0.24,
+                        transparent: true,
+                        opacity: 1
+                    });
+                    const pts = new THREE.Points(geo, mat);
+                    scene.add(pts);
+                    sparkleBursts.push({ mesh: pts, dirs: dirs, age: 0, life: 1.0 });
+                }
+
+                // =============================================================
+                // GIFT SHOWCASE + ROTTINGDEAN COASTAL DIORAMA (Stages 1, 3, 4)
+                // =============================================================
+                const giftShowcaseGroup = new THREE.Group();
+                scene.add(giftShowcaseGroup);
+
+                // Snowy Coastal Pedestal
+                const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.7, 0.55, 32), MATS.snow);
+                pedestal.position.y = -0.3;
+                pedestal.receiveShadow = true;
+                giftShowcaseGroup.add(pedestal);
+
+                const decoRing = new THREE.Mesh(new THREE.TorusGeometry(3.38, 0.055, 12, 48), MATS.gold);
+                decoRing.rotation.x = Math.PI / 2;
+                decoRing.position.y = -0.05;
+                giftShowcaseGroup.add(decoRing);
+
+                // Fairy Bulbs around Pedestal
+                const bulbColors = [0xffe299, 0xffb36b, 0xfff3cc];
+                for (let i = 0; i < 14; i++) {
+                    const ang = (i / 14) * Math.PI * 2;
+                    const bulb = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.085, 10, 10),
+                        new THREE.MeshBasicMaterial({ color: bulbColors[i % bulbColors.length] })
+                    );
+                    bulb.position.set(Math.cos(ang) * 3.15, 0.04, Math.sin(ang) * 3.15);
+                    giftShowcaseGroup.add(bulb);
+                }
+
+                // Crimson & Gold Present Box
+                const giftBoxBody = new THREE.Group();
+                giftShowcaseGroup.add(giftBoxBody);
+
+                const baseBox = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.75, 2.3), MATS.crimson);
+                baseBox.position.y = 0.875;
+                baseBox.castShadow = true;
+                baseBox.receiveShadow = true;
+                giftBoxBody.add(baseBox);
+
+                const giftRibbonV = new THREE.Mesh(new THREE.BoxGeometry(2.36, 1.78, 0.36), MATS.gold);
+                giftRibbonV.position.y = 0.88;
+                const giftRibbonH = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.78, 2.36), MATS.gold);
+                giftRibbonH.position.y = 0.88;
+                giftBoxBody.add(giftRibbonV, giftRibbonH);
+
+                // Present Lid + Golden Bow
+                const giftLidGroup = new THREE.Group();
+                giftLidGroup.position.y = 1.82;
+                giftShowcaseGroup.add(giftLidGroup);
+
+                const lidBox = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.36, 2.48), MATS.crimson);
+                lidBox.castShadow = true;
+                const lidRibbon1 = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.4, 0.38), MATS.gold);
+                const lidRibbon2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.4, 2.54), MATS.gold);
+                giftLidGroup.add(lidBox, lidRibbon1, lidRibbon2);
+
+                const giftBowGroup = new THREE.Group();
+                giftBowGroup.position.y = 0.24;
+                giftLidGroup.add(giftBowGroup);
+
+                for (let i = 0; i < 4; i++) {
+                    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.085, 12, 24), MATS.brightGold);
+                    loop.rotation.y = (i * Math.PI) / 2 + Math.PI / 4;
+                    loop.rotation.x = 0.35;
+                    loop.position.set(Math.cos(loop.rotation.y) * 0.22, 0.16, Math.sin(loop.rotation.y) * 0.22);
+                    giftBowGroup.add(loop);
+                }
+                const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), MATS.brightGold);
+                bowKnot.position.y = 0.12;
+                giftBowGroup.add(bowKnot);
+
+                // 3D ROTTINGDEAN COASTAL DIORAMA (Hidden inside the box until unwrapped!)
+                const dioramaGroup = new THREE.Group();
+                dioramaGroup.scale.set(0.01, 0.01, 0.01);
+                dioramaGroup.position.y = 0.2;
+                dioramaGroup.visible = false;
+                giftShowcaseGroup.add(dioramaGroup);
+
+                // English Channel Water Base
+                const seaDisc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(3.15, 3.05, 0.32, 36),
+                    new THREE.MeshStandardMaterial({ color: 0x0e3c66, roughness: 0.22, metalness: 0.35 })
+                );
+                seaDisc.position.y = 0.12;
+                dioramaGroup.add(seaDisc);
+
+                // Animated White-Crested Waves ("White Horses" on the Channel) - Pure BoxGeometry
+                const whitecapsGroup = new THREE.Group();
+                for (let i = 0; i < 9; i++) {
+                    const wave = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.14), MATS.snow);
+                    wave.position.set(
+                        -1.65 + (i % 3) * 1.35 + (i * 0.07 % 0.25),
+                        0.29,
+                        0.82 + Math.floor(i / 3) * 0.56
+                    );
+                    wave.userData.phase = i * 0.85;
+                    whitecapsGroup.add(wave);
+                }
+                dioramaGroup.add(whitecapsGroup);
+
+                // White Sussex Chalk Cliffs
+                const cliffDefs = [
+                    { x: -1.65, z: -0.75, w: 1.55, h: 1.15, d: 1.5 },
+                    { x: 0.0,   z: -1.05, w: 2.1,  h: 1.25, d: 1.45 },
+                    { x: 1.65,  z: -0.65, w: 1.45, h: 1.45, d: 1.5 }
+                ];
+                for (let c = 0; c < cliffDefs.length; c++) {
+                    const seg = cliffDefs[c];
+                    const chalk = new THREE.Mesh(new THREE.BoxGeometry(seg.w, seg.h, seg.d), MATS.chalkCliff);
+                    chalk.position.set(seg.x, 0.22 + seg.h / 2, seg.z);
+                    chalk.castShadow = true;
+                    chalk.receiveShadow = true;
+                    dioramaGroup.add(chalk);
+
+                    const turfSnow = new THREE.Mesh(new THREE.BoxGeometry(seg.w + 0.04, 0.12, seg.d + 0.04), MATS.snow);
+                    turfSnow.position.set(seg.x, 0.22 + seg.h + 0.05, seg.z);
+                    dioramaGroup.add(turfSnow);
+                }
+
+                // Seafront Undercliff Promenade & Golden Lamps
+                const promenade = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 0.45), MATS.artDecoIvory);
+                promenade.position.set(0, 0.36, 0.15);
+                dioramaGroup.add(promenade);
+
+                for (let lx = -1.6; lx <= 1.61; lx += 0.8) {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 8), MATS.gold);
+                    post.position.set(lx, 0.58, 0.3);
+                    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), MATS.warmWindow);
+                    orb.position.set(lx, 0.76, 0.3);
+                    dioramaGroup.add(post, orb);
+                }
+
+                // "The White Horses" 1930s Art Deco Seafront Hotel & Terrace
+                const hotelGroup = new THREE.Group();
+                hotelGroup.position.set(-0.22, 1.48, -0.92);
+                dioramaGroup.add(hotelGroup);
+
+                const mainWing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.88, 0.82), MATS.artDecoIvory);
+                mainWing.position.y = 0.44;
+                mainWing.castShadow = true;
+                hotelGroup.add(mainWing);
+
+                const decoTower = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.12, 0.88), MATS.artDecoIvory);
+                decoTower.position.set(0, 0.56, 0.04);
+                hotelGroup.add(decoTower);
+
+                const cornice1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.86), MATS.gold);
+                cornice1.position.y = 0.88;
+                const cornice2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, 0.92), MATS.gold);
+                cornice2.position.set(0, 1.13, 0.04);
+                hotelGroup.add(cornice1, cornice2);
+
+                const seaTerrace = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.48), MATS.artDecoIvory);
+                seaTerrace.position.set(0, 0.06, 0.56);
+                hotelGroup.add(seaTerrace);
+
+                for (let row = 0; row < 2; row++) {
+                    for (let col = -2; col <= 2; col++) {
+                        const win = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.05), MATS.warmWindow);
+                        win.position.set(col * 0.32, 0.28 + row * 0.34, 0.44);
+                        hotelGroup.add(win);
+                    }
+                }
+
+                const hotelWarmLight = new THREE.PointLight(0xffcf75, 1.2, 6);
+                hotelWarmLight.position.set(0, 0.8, 0.9);
+                hotelGroup.add(hotelWarmLight);
+
+                // Historic Rottingdean Windmill on the Western Cliff Hill
+                const millGroup = new THREE.Group();
+                millGroup.position.set(1.72, 1.72, -0.78);
+                dioramaGroup.add(millGroup);
+
+                const millBody = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.28, 0.78, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x1d2432, roughness: 0.75 })
+                );
+                millBody.position.y = 0.39;
+                millGroup.add(millBody);
+
+                const millCap = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.19, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+                    MATS.artDecoIvory
+                );
+                millCap.position.y = 0.77;
+                millGroup.add(millCap);
+
+                const windmillBladesGroup = new THREE.Group();
+                windmillBladesGroup.position.set(0, 0.72, 0.21);
+                millGroup.add(windmillBladesGroup);
+
+                for (let b = 0; b < 4; b++) {
+                    const sail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.88, 0.02), MATS.gold);
+                    sail.rotation.z = (b * Math.PI) / 2;
+                    windmillBladesGroup.add(sail);
+                }
+
+                // =============================================================
+                // STAGE 2: 3D SLEIGH GAME WORLD (Sussex Chalk Cliffs & Channel)
+                // =============================================================
+                const gameWorldGroup = new THREE.Group();
+                gameWorldGroup.visible = false;
+                scene.add(gameWorldGroup);
+
+                // 3-Lane Snowy Cliff Path
+                const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 130), MATS.snow);
+                roadMesh.rotation.x = -Math.PI / 2;
+                roadMesh.position.set(0, 0, -45);
+                roadMesh.receiveShadow = true;
+                gameWorldGroup.add(roadMesh);
+
+                // Subtle Lane Guide Tracks in the Snow
+                [-1.25, 1.25].forEach(function (xTrack) {
+                    const track = new THREE.Mesh(
+                        new THREE.PlaneGeometry(0.12, 130),
+                        new THREE.MeshBasicMaterial({ color: 0xd0dff2, transparent: true, opacity: 0.45 })
+                    );
+                    track.rotation.x = -Math.PI / 2;
+                    track.position.set(xTrack, 0.015, -45);
+                    gameWorldGroup.add(track);
+                });
+
+                // White Sussex Chalk Cliff Drop-off on Right overlooking Moonlit English Channel
+                const cliffDrop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6.0, 130), MATS.chalkCliff);
+                cliffDrop.position.set(6.1, -2.85, -45);
+                gameWorldGroup.add(cliffDrop);
+
+                const channelSea = new THREE.Mesh(
+                    new THREE.PlaneGeometry(55, 130),
+                    new THREE.MeshStandardMaterial({ color: 0x0a2748, roughness: 0.18, metalness: 0.55 })
+                );
+                channelSea.rotation.x = -Math.PI / 2;
+                channelSea.position.set(33, -4.2, -45);
+                gameWorldGroup.add(channelSea);
+
+                // Snowy Hillside on Left
+                const leftHill = new THREE.Mesh(new THREE.PlaneGeometry(35, 130), MATS.snow);
+                leftHill.rotation.x = -Math.PI / 2;
+                leftHill.rotation.z = -0.18;
+                leftHill.position.set(-21, 2.8, -45);
+                gameWorldGroup.add(leftHill);
+
+                // Helper: Frosted Pine Tree
+                function createPineTree(scale) {
+                    const tree = new THREE.Group();
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.65, 8), MATS.wood);
+                    trunk.position.y = 0.32;
+                    tree.add(trunk);
+
+                    const tiers = [
+                        { r: 0.95, h: 1.15, y: 1.0 },
+                        { r: 0.75, h: 1.0,  y: 1.65 },
+                        { r: 0.5,  h: 0.85, y: 2.2 }
+                    ];
+                    for (let i = 0; i < tiers.length; i++) {
+                        const t = tiers[i];
+                        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 9), MATS.pineGreen);
+                        cone.position.y = t.y;
+                        cone.castShadow = true;
+                        tree.add(cone);
+
+                        const snowCap = new THREE.Mesh(new THREE.ConeGeometry(t.r * 0.98, t.h * 0.28, 9), MATS.snow);
+                        snowCap.position.y = t.y - t.h * 0.34;
+                        tree.add(snowCap);
+                    }
+                    tree.scale.setScalar(scale || 1);
+                    return tree;
+                }
+
+                // Helper: Cliff-edge Lantern Post
+                function createLanternPost() {
+                    const g = new THREE.Group();
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.05, 8), MATS.wood);
+                    post.position.y = 0.52;
+                    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), MATS.warmWindow);
+                    bulb.position.y = 1.1;
+                    g.add(post, bulb);
+                    return g;
+                }
+
+                // Helper: Santa's Lantern-Lit Crimson & Gold Sleigh
+                function createSleigh() {
+                    const group = new THREE.Group();
+
+                    [-0.58, 0.58].forEach(function (xOff) {
+                        const runner = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 2.15), MATS.gold);
+                        runner.position.set(xOff, 0.04, 0);
+                        group.add(runner);
+
+                        const curl = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16, Math.PI), MATS.gold);
+                        curl.rotation.y = Math.PI / 2;
+                        curl.position.set(xOff, 0.24, -1.05);
+                        group.add(curl);
+
+                        [-0.55, 0.55].forEach(function (zOff) {
+                            const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 8), MATS.gold);
+                            strut.position.set(xOff, 0.18, zOff);
+                            group.add(strut);
+                        });
+                    });
+
+                    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.48, 1.65), MATS.crimson);
+                    body.position.set(0, 0.46, 0.05);
+                    body.castShadow = true;
+                    group.add(body);
+
+                    const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.46, 0.22), MATS.crimson);
+                    backrest.position.set(0, 0.78, 0.78);
+                    group.add(backrest);
+
+                    const trim = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.08, 1.7), MATS.gold);
+                    trim.position.set(0, 0.68, 0.05);
+                    group.add(trim);
+
+                    // Mini Gifts in Sleigh
+                    const miniGift1 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), MATS.gold);
+                    miniGift1.position.set(-0.26, 0.82, 0.35);
+                    miniGift1.rotation.y = 0.2;
+
+                    const miniGift2 = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.34, 0.44, 0.34),
+                        new THREE.MeshStandardMaterial({ color: 0x1e6b4b, roughness: 0.4 })
+                    );
+                    miniGift2.position.set(0.24, 0.86, 0.4);
+                    miniGift2.rotation.y = -0.25;
+                    group.add(miniGift1, miniGift2);
+
+                    // Front Warm Lantern
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.52, 8), MATS.gold);
+                    pole.position.set(0, 0.84, -0.74);
+                    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), MATS.warmWindow);
+                    orb.position.set(0, 1.1, -0.74);
+                    const lanternLight = new THREE.PointLight(0xffd27d, 1.35, 12);
+                    lanternLight.position.set(0, 1.25, -1.0);
+                    group.add(pole, orb, lanternLight);
+
+                    return group;
+                }
+
+                // Pure r128 3D Golden Star (Compound Octahedron + Crossed Star Points + Halo Ring)
+                function createGoldenStar() {
+                    const group = new THREE.Group();
+
+                    const core1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), MATS.brightGold);
+                    core1.scale.set(1, 1, 0.42);
+                    group.add(core1);
+
+                    const core2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), MATS.brightGold);
+                    core2.rotation.z = Math.PI / 4;
+                    core2.scale.set(0.85, 0.85, 0.38);
+                    group.add(core2);
+
+                    const halo = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.62, 0.03, 8, 24),
+                        new THREE.MeshBasicMaterial({ color: 0xffe9a6, transparent: true, opacity: 0.6 })
+                    );
+                    group.add(halo);
+
+                    return group;
+                }
+
+                // Friendly Snowdrift / Snowman Obstacle (Forgiving soft bump, no game-over!)
+                function createGentleSnowObstacle() {
+                    if (Math.random() < 0.6) {
+                        const sm = new THREE.Group();
+                        const btm = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 12), MATS.snow);
+                        btm.position.y = 0.48;
+                        const mid = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 12), MATS.snow);
+                        mid.position.y = 1.16;
+                        const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), MATS.snow);
+                        head.position.y = 1.68;
+
+                        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 8, 16), MATS.crimson);
+                        scarf.rotation.x = Math.PI / 2;
+                        scarf.position.y = 1.46;
+
+                        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.3, 12), MATS.crimson);
+                        hat.position.y = 2.04;
+
+                        const nose = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.055, 0.22, 8),
+                            new THREE.MeshStandardMaterial({ color: 0xeb7a28 })
+                        );
+                        nose.rotation.x = Math.PI / 2;
+                        nose.position.set(0, 1.68, 0.3);
+
+                        sm.add(btm, mid, head, scarf, hat, nose);
+                        return sm;
+                    } else {
+                        // Soft rounded snowdrift mound
+                        const drift = new THREE.Group();
+                        const m1 = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 10), MATS.snow);
+                        m1.scale.set(1.2, 0.55, 0.9);
+                        m1.position.y = 0.25;
+                        drift.add(m1);
+                        return drift;
+                    }
+                }
+
+                const sleighGroup = createSleigh();
+                sleighGroup.position.set(0, 0.12, 3.2);
+                gameWorldGroup.add(sleighGroup);
+
+                const coastalEnvItems = [];
+                for (let z = 8; z > -105; z -= 7.5) {
+                    const tree = createPineTree(0.85 + Math.random() * 0.45);
+                    tree.position.set(-6.0 - Math.random() * 3.5, 0, z);
+                    gameWorldGroup.add(tree);
+                    coastalEnvItems.push(tree);
+
+                    const post = createLanternPost();
+                    post.position.set(5.15, 0, z);
+                    gameWorldGroup.add(post);
+                    coastalEnvItems.push(post);
+                }
+
+                let activeStars = [];
+                let activeObstacles = [];
+                let spawnTimer = 0;
+
+                function clearEntities() {
+                    for (let i = 0; i < activeStars.length; i++) gameWorldGroup.remove(activeStars[i]);
+                    for (let i = 0; i < activeObstacles.length; i++) gameWorldGroup.remove(activeObstacles[i]);
+                    activeStars = [];
+                    activeObstacles = [];
+                }
+
+                function spawnRow() {
+                    const starLane = LANES[Math.floor(Math.random() * LANES.length)];
+                    const star = createGoldenStar();
+                    star.position.set(starLane, 0.9, -66);
+                    gameWorldGroup.add(star);
+                    activeStars.push(star);
+
+                    // 65% chance of a single gentle snowdrift/snowman in a DIFFERENT lane
+                    if (Math.random() < 0.65) {
+                        const freeLanes = LANES.filter(function (x) { return x !== starLane; });
+                        const obsLane = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+                        const obs = createGentleSnowObstacle();
+                        obs.position.set(obsLane, 0, -66 - Math.random() * 3.5);
+                        gameWorldGroup.add(obs);
+                        activeObstacles.push(obs);
+                    }
+                }
+
+                // Wire hooks to global game transitions
+                resetWorldForNewGame = function () {
+                    clearEntities();
+                    giftShowcaseGroup.visible = false;
+                    gameWorldGroup.visible = true;
+                    sleighGroup.position.set(0, 0.12, 3.2);
+                    sleighGroup.rotation.set(0, 0, 0);
+                    spawnTimer = 0.25;
+
+                    // Pre-populate welcoming stars right ahead on the cliff path
+                    const welcomeStars = [
+                        { x: 0,    z: -18 },
+                        { x: 2.5,  z: -36 },
+                        { x: -2.5, z: -52 }
+                    ];
+                    for (let i = 0; i < welcomeStars.length; i++) {
+                        const st = createGoldenStar();
+                        st.position.set(welcomeStars[i].x, 0.9, welcomeStars[i].z);
+                        gameWorldGroup.add(st);
+                        activeStars.push(st);
+                    }
+                };
+
+                resetWorldForUnboxing = function () {
+                    clearEntities();
+                    gameWorldGroup.visible = false;
+                    giftShowcaseGroup.visible = true;
+                    state.dioramaRotationY = 0.35;
+                    giftShowcaseGroup.rotation.set(0, state.dioramaRotationY, 0);
+
+                    giftBoxBody.visible = true;
+                    giftBoxBody.scale.set(1, 1, 1);
+                    giftRibbonV.scale.set(1, 1, 1);
+                    giftRibbonH.scale.set(1, 1, 1);
+
+                    giftLidGroup.visible = true;
+                    giftLidGroup.position.set(0, 1.82, 0);
+                    giftLidGroup.rotation.set(0, 0, 0);
+                    giftBowGroup.scale.set(1, 1, 1);
+
+                    dioramaGroup.visible = false;
+                    dioramaGroup.scale.set(0.01, 0.01, 0.01);
+
+                    spawnSparkles(new THREE.Vector3(0, 2.1, 0), 34, 0xffe08a, 1.15);
+                };
+
+                trigger3DUnwrapEffects = function (step) {
+                    if (step === 1) {
+                        giftBowGroup.scale.set(1.24, 0.82, 1.24);
+                        spawnSparkles(new THREE.Vector3(0, 2.1, 0), 28, 0xffe08a, 1.0);
+                    } else if (step === 2) {
+                        giftBowGroup.scale.set(0.01, 0.01, 0.01);
+                        giftRibbonV.scale.set(1.04, 0.25, 1.04);
+                        giftRibbonH.scale.set(1.04, 0.25, 1.04);
+                        spawnSparkles(new THREE.Vector3(0, 2.2, 0), 36, 0xffd27d, 1.25);
+                    } else if (step === 3) {
+                        dioramaGroup.visible = true;
+                        spawnSparkles(new THREE.Vector3(0, 2.3, 0), 60, 0xffe8a3, 1.5);
+                        spawnSparkles(new THREE.Vector3(0, 1.7, 0), 36, 0xffffff, 1.2);
+                    }
+                };
+
+                // Window Resize
+                window.addEventListener('resize', function () {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // Main 3D Animation Loop
+                function animate() {
+                    requestAnimationFrame(animate);
+
+                    const dt = Math.min(clock.getDelta(), 0.05);
+                    const elapsed = clock.getElapsedTime();
+
+                    // Update Falling Snow
+                    const sArr = snowSystem.geometry.attributes.position.array;
+                    for (let i = 0; i < snowVels.length; i++) {
+                        sArr[i * 3 + 1] -= snowVels[i].vy * dt;
+                        sArr[i * 3] += Math.sin(elapsed * 1.2 + snowVels[i].drift) * 0.45 * dt;
+                        if (state.currentStage === STAGE.PLAYING) {
+                            sArr[i * 3 + 2] += 8.0 * dt;
+                            if (sArr[i * 3 + 2] > 14) sArr[i * 3 + 2] = -22;
+                        }
+                        if (sArr[i * 3 + 1] < -1.5) {
+                            sArr[i * 3 + 1] = 17 + Math.random() * 3;
+                            sArr[i * 3] = (Math.random() - 0.5) * 30;
+                        }
+                    }
+                    snowSystem.geometry.attributes.position.needsUpdate = true;
+
+                    // Update Sparkle Bursts
+                    for (let i = sparkleBursts.length - 1; i >= 0; i--) {
+                        const b = sparkleBursts[i];
+                        b.age += dt;
+                        if (b.age >= b.life) {
+                            scene.remove(b.mesh);
+                            b.mesh.geometry.dispose();
+                            b.mesh.material.dispose();
+                            sparkleBursts.splice(i, 1);
+                            continue;
+                        }
+                        const pArr = b.mesh.geometry.attributes.position.array;
+                        for (let j = 0; j < b.dirs.length; j++) {
+                            pArr[j * 3] += b.dirs[j].vx * dt;
+                            pArr[j * 3 + 1] += b.dirs[j].vy * dt;
+                            pArr[j * 3 + 2] += b.dirs[j].vz * dt;
+                            b.dirs[j].vy -= 4.8 * dt;
+                        }
+                        b.mesh.geometry.attributes.position.needsUpdate = true;
+                        b.mesh.material.opacity = 1 - b.age / b.life;
+                    }
+
+                    // Stage-Specific Updates
+                    const isMobilePortrait = window.innerWidth < 640;
+
+                    if (state.currentStage === STAGE.WELCOME) {
+                        giftShowcaseGroup.position.y = Math.sin(elapsed * 1.6) * 0.14 + (isMobilePortrait ? 0.85 : 0.25);
+                        if (!state.isDraggingCanvas) {
+                            state.dioramaRotationY += dt * 0.38;
+                        }
+                        giftShowcaseGroup.rotation.y = state.dioramaRotationY;
+
+                        camera.position.lerp(
+                            new THREE.Vector3(0, isMobilePortrait ? 3.5 : 3.1, isMobilePortrait ? 9.4 : 7.8),
+                            dt * 3.5
+                        );
+                        camera.lookAt(0, isMobilePortrait ? 0.7 : 0.9, 0);
+
+                    } else if (state.currentStage === STAGE.PLAYING) {
+                        if (state.bumpCooldown > 0) state.bumpCooldown -= dt;
+
+                        // Smooth Sleigh Steering
+                        state.sleighCurrentX += (state.sleighTargetX - state.sleighCurrentX) * Math.min(1, dt * 10.5);
+                        sleighGroup.position.x = state.sleighCurrentX;
+
+                        const bank = (state.sleighCurrentX - state.sleighTargetX) * 0.22;
+                        sleighGroup.rotation.z = Math.max(-0.32, Math.min(0.32, bank));
+                        sleighGroup.rotation.y = Math.max(-0.22, Math.min(0.22, -bank * 0.5));
+                        sleighGroup.position.y = 0.12 + Math.sin(elapsed * 7) * 0.03;
+
+                        // Scroll Cliff Trees & Lanterns
+                        for (let i = 0; i < coastalEnvItems.length; i++) {
+                            coastalEnvItems[i].position.z += state.speed * dt;
+                            if (coastalEnvItems[i].position.z > 11) {
+                                coastalEnvItems[i].position.z -= 112.5;
+                            }
+                        }
+
+                        // Spawn Stars & Gentle Snowdrifts
+                        spawnTimer -= dt;
+                        if (spawnTimer <= 0) {
+                            spawnRow();
+                            spawnTimer = 1.12;
+                        }
+
+                        // Collect Golden Stars
+                        for (let i = activeStars.length - 1; i >= 0; i--) {
+                            const st = activeStars[i];
+                            st.position.z += state.speed * dt;
+                            st.rotation.y += 2.6 * dt;
+                            st.position.y = 0.9 + Math.sin(elapsed * 4 + i) * 0.12;
+
+                            const dx = Math.abs(st.position.x - sleighGroup.position.x);
+                            const dz = Math.abs(st.position.z - sleighGroup.position.z);
+
+                            if (dz < 1.45 && dx < 1.38) {
+                                state.starsCollected++;
+                                soundFX.playStarChime(state.starsCollected);
+                                spawnSparkles(st.position.clone(), 22, 0xffe28a, 1.0);
+                                updateHUD();
+
+                                gameWorldGroup.remove(st);
+                                activeStars.splice(i, 1);
+
+                                if (state.starsCollected >= state.starsTarget) {
+                                    showToast('🎁 All 10 Golden Stars Collected!');
+                                    window.transitionToUnboxing();
+                                    break;
+                                } else {
+                                    const left = state.starsTarget - state.starsCollected;
+                                    showToast(left <= 3 ? ('✨ Only ' + left + ' more to unlock!') : '⭐ +1 Golden Star!');
+                                }
+                                continue;
+                            }
+
+                            if (st.position.z > 9) {
+                                gameWorldGroup.remove(st);
+                                activeStars.splice(i, 1);
+                            }
+                        }
+
+                        // Forgiving Gentle Snowdrift Bumps (Never blocks Sarah with a Game Over!)
+                        for (let i = activeObstacles.length - 1; i >= 0; i--) {
+                            const obs = activeObstacles[i];
+                            obs.position.z += state.speed * dt;
+
+                            const dx = Math.abs(obs.position.x - sleighGroup.position.x);
+                            const dz = Math.abs(obs.position.z - sleighGroup.position.z);
+
+                            if (dz < 1.0 && dx < 0.92 && state.bumpCooldown <= 0) {
+                                state.bumpCooldown = 0.65;
+                                state.cameraShake = 0.38;
+                                soundFX.playSoftSnowBump();
+                                flashFrostVignette();
+                                spawnSparkles(new THREE.Vector3(obs.position.x, 0.9, obs.position.z), 22, 0xffffff, 0.95);
+                                showToast('❄️ Whoosh! Brushed a snowdrift!');
+
+                                gameWorldGroup.remove(obs);
+                                activeObstacles.splice(i, 1);
+                                continue;
+                            }
+
+                            if (obs.position.z > 9) {
+                                gameWorldGroup.remove(obs);
+                                activeObstacles.splice(i, 1);
+                            }
+                        }
+
+                        // Chase Camera behind Sleigh
+                        let shakeX = 0, shakeY = 0;
+                        if (state.cameraShake > 0) {
+                            state.cameraShake = Math.max(0, state.cameraShake - dt * 1.6);
+                            shakeX = (Math.random() - 0.5) * state.cameraShake;
+                            shakeY = (Math.random() - 0.5) * state.cameraShake;
+                        }
+                        const camTarget = new THREE.Vector3(
+                            state.sleighCurrentX * 0.38 + shakeX,
+                            (isMobilePortrait ? 4.35 : 3.85) + shakeY,
+                            isMobilePortrait ? 8.7 : 7.8
+                        );
+                        camera.position.lerp(camTarget, dt * 6);
+                        camera.lookAt(state.sleighCurrentX * 0.25, 0.9, -6.5);
+
+                    } else if (state.currentStage === STAGE.UNBOXING || state.currentStage === STAGE.REVEAL) {
+                        const liftY = (state.currentStage === STAGE.REVEAL && state.voucherVisible && isMobilePortrait)
+                            ? 1.55
+                            : 0.32;
+
+                        giftShowcaseGroup.position.y += (liftY + Math.sin(elapsed * 1.5) * 0.06 - giftShowcaseGroup.position.y) * Math.min(1, dt * 3.5);
+
+                        if (!state.isDraggingCanvas) {
+                            state.dioramaRotationY += dt * 0.32;
+                        }
+
+                        // Box shake excitement on taps 1 & 2
+                        let boxWiggle = 0;
+                        if (state.unboxShake > 0) {
+                            state.unboxShake = Math.max(0, state.unboxShake - dt * 3.2);
+                            boxWiggle = Math.sin(elapsed * 38) * state.unboxShake * 0.12;
+                        }
+                        giftShowcaseGroup.rotation.y = state.dioramaRotationY + boxWiggle;
+                        giftShowcaseGroup.rotation.z = boxWiggle * 0.5;
+
+                        // Step 3: Pop Lid Flying Off & Raise Rottingdean Coastal Diorama
+                        if (state.unboxStep >= 3) {
+                            state.unboxLidAnim = Math.min(1, state.unboxLidAnim + dt * 1.35);
+                            giftLidGroup.position.y = 1.82 + state.unboxLidAnim * 4.6;
+                            giftLidGroup.position.z = -state.unboxLidAnim * 2.8;
+                            giftLidGroup.rotation.x = -state.unboxLidAnim * 1.9;
+                            if (state.unboxLidAnim >= 0.98) giftLidGroup.visible = false;
+
+                            const wallScale = Math.max(0.001, 1 - state.unboxLidAnim * 1.25);
+                            giftBoxBody.scale.set(1, wallScale, 1);
+                            if (wallScale <= 0.02) giftBoxBody.visible = false;
+
+                            state.dioramaRiseAnim = Math.min(1, state.dioramaRiseAnim + dt * 0.95);
+                            const easeOut = 1 - Math.pow(1 - state.dioramaRiseAnim, 3);
+                            const s = Math.max(0.01, easeOut);
+                            dioramaGroup.scale.set(s, s, s);
+                        }
+
+                        // Animate Windmill Sails & White-Crested Channel Waves
+                        if (dioramaGroup.visible) {
+                            windmillBladesGroup.rotation.z -= dt * 0.85;
+                            for (let w = 0; w < whitecapsGroup.children.length; w++) {
+                                const wave = whitecapsGroup.children[w];
+                                const p = elapsed * 2.2 + wave.userData.phase;
+                                wave.position.y = 0.28 + Math.sin(p) * 0.028;
+                                wave.scale.x = 0.85 + Math.sin(p) * 0.22;
+                            }
+                        }
+
+                        camera.position.lerp(
+                            new THREE.Vector3(0, isMobilePortrait ? 3.8 : 3.35, isMobilePortrait ? 9.2 : 7.4),
+                            dt * 3.5
+                        );
+                        camera.lookAt(0, giftShowcaseGroup.position.y + 0.85, 0);
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+                return true;
+            }
+
+            // =====================================================================
+            // 7. AUTOMATIC CANVAS-2D PSEUDO-3D FALLBACK (If Three.js CDN blocked)
+            // =====================================================================
+            function initCanvas2DFallback() {
+                state.usingFallback2D = true;
+                const canvas = document.getElementById('scene-canvas');
+                const ctx = canvas.getContext('2d');
+
+                function resize2D() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                resize2D();
+                window.addEventListener('resize', resize2D);
+
+                const flakes = [];
+                for (let i = 0; i < 120; i++) {
+                    flakes.push({
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * window.innerHeight,
+                        r: 1.2 + Math.random() * 2.4,
+                        s: 35 + Math.random() * 55
+                    });
+                }
+
+                let stars2D = [];
+                let spawn2D = 0;
+
+                resetWorldForNewGame = function () {
+                    stars2D = [
+                        { lane: 0, z: 0.25 },
+                        { lane: 1, z: 0.55 },
+                        { lane: -1, z: 0.85 }
+                    ];
+                };
+
+                let lastT = performance.now();
+                function loop2D(now) {
+                    requestAnimationFrame(loop2D);
+                    const dt = Math.min(0.05, (now - lastT) / 1000);
+                    lastT = now;
+
+                    const w = canvas.width;
+                    const h = canvas.height;
+
+                    // Night Sky Gradient
+                    const grad = ctx.createLinearGradient(0, 0, 0, h);
+                    grad.addColorStop(0, '#050d1e');
+                    grad.addColorStop(0.55, '#0b1d3d');
+                    grad.addColorStop(1, '#152c52');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Moon
+                    ctx.fillStyle = '#fef8e6';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.2, h * 0.18, 28, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (state.currentStage === STAGE.PLAYING) {
+                        // Perspective Snowy Cliff Road
+                        const horizonY = h * 0.38;
+                        ctx.fillStyle = '#eef5ff';
+                        ctx.beginPath();
+                        ctx.moveTo(w * 0.42, horizonY);
+                        ctx.lineTo(w * 0.58, horizonY);
+                        ctx.lineTo(w * 0.92, h);
+                        ctx.lineTo(w * 0.08, h);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        state.sleighCurrentX += (state.sleighTargetX - state.sleighCurrentX) * Math.min(1, dt * 10);
+                        const sleighScreenX = w * 0.5 + (state.sleighCurrentX / state.laneBound) * (w * 0.3);
+                        const sleighScreenY = h * 0.78;
+
+                        spawn2D -= dt;
+                        if (spawn2D <= 0) {
+                            const ln = [-1, 0, 1][Math.floor(Math.random() * 3)];
+                            stars2D.push({ lane: ln, z: 1.0 });
+                            spawn2D = 0.95;
+                        }
+
+                        for (let i = stars2D.length - 1; i >= 0; i--) {
+                            const st = stars2D[i];
+                            st.z -= dt * 0.48;
+                            const progress = 1 - st.z;
+                            const sy = horizonY + progress * (sleighScreenY - horizonY);
+                            const spread = (0.06 + progress * 0.3) * w;
+                            const sx = w * 0.5 + st.lane * spread;
+                            const rad = 8 + progress * 16;
+
+                            ctx.fillStyle = '#ffe18c';
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            if (Math.abs(sy - sleighScreenY) < 34 && Math.abs(sx - sleighScreenX) < 48) {
+                                state.starsCollected++;
+                                soundFX.playStarChime(state.starsCollected);
+                                updateHUD();
+                                stars2D.splice(i, 1);
+                                if (state.starsCollected >= state.starsTarget) {
+                                    window.transitionToUnboxing();
+                                    break;
+                                }
+                                continue;
+                            }
+                            if (st.z < -0.15) stars2D.splice(i, 1);
+                        }
+
+                        // Draw Sleigh
+                        ctx.fillStyle = '#9b1f31';
+                        ctx.fillRect(sleighScreenX - 34, sleighScreenY - 22, 68, 34);
+                        ctx.fillStyle = '#e8c374';
+                        ctx.fillRect(sleighScreenX - 38, sleighScreenY + 10, 76, 6);
+                    } else {
+                        // Draw Floating Gift / Rottingdean Silhouette
+                        const cx = w * 0.5;
+                        const cy = h * 0.36;
+                        ctx.fillStyle = '#9b1f31';
+                        ctx.fillRect(cx - 50, cy - 45, 100, 90);
+                        ctx.fillStyle = '#e8c374';
+                        ctx.fillRect(cx - 10, cy - 45, 20, 90);
+                        ctx.fillRect(cx - 50, cy - 8, 100, 18);
+                    }
+
+                    // Snowflakes
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.y += f.s * dt;
+                        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(loop2D);
+            }
+
+            // =====================================================================
+            // 8. BOOTSTRAP APPLICATION IMMEDIATELY & RELIABLY
+            // =====================================================================
+            function boot() {
+                bindControls();
+                const ok3D = initThreeJSExperience();
+                if (!ok3D) {
+                    initCanvas2DFallback();
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', boot);
+            } else {
+                boot();
+            }
+        })();
+    </script>
+</body>
+</html>
